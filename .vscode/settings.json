@@ -1,0 +1,10 @@
+{
+  "duckdb.databases": [
+    {
+      "alias": "proizvodnja_puta",
+      "type": "file",
+      "path": "proizvodnja_puta.duckdb",
+      "attached": true
+    }
+  ]
+}

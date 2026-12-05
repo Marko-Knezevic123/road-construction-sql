@@ -1,0 +1,6 @@
+put_ID,naziv,tip_puta,stanje,duzina_km
+1,Autoput A1 - deonica Novi Sad,autoput,nov,18.40
+2,Magistralni put M-7,magistralni,star,32.00
+3,Regionalni put R-120,regionalni,star,12.60
+4,Obilaznica Temerin,lokalni,nov,6.20
+5,Regionalni put R-104,regionalni,nov,9.80

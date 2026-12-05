@@ -1,0 +1,6 @@
+materijal_ID,naziv,jedinica_mere,cena,stanje_zaliha
+1,Asfalt,t,95.00,400.00
+2,Šljunak,t,18.50,1200.00
+3,Cement,t,140.00,150.00
+4,Armatura,t,820.00,40.00
+5,Ivičnjak,kom,12.50,2000.00

@@ -1,0 +1,11 @@
+r_ID,dir_ID,ime,prezime,plata,datum_zaposlenja
+1,1,Nina,Ninić,70000.00,2018-03-12
+2,1,Miloš,Veliki,80000.00,2015-09-01
+3,1,Miloš,Srednji,65000.00,2019-05-20
+4,1,Sreten,Sretenski,60000.00,2021-02-15
+5,1,Ana,Anović,92000.00,2012-11-05
+6,2,Petar,Petrović,58000.00,2022-04-11
+7,2,Ivana,Ivanović,75000.00,2016-07-18
+8,2,Dragan,Draganović,62000.00,2020-01-08
+9,2,Milan,Milanović,54000.00,2023-03-27
+10,2,Luka,Lukić,68000.00,2017-10-02
