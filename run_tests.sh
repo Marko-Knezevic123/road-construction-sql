@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Rebuilds the database and runs every check. Used locally and in CI.
 set -e
 cd "$(dirname "$0")"
 DB=proizvodnja_puta.duckdb

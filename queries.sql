@@ -1,29 +1,18 @@
--- =====================================================================
--- Road Construction Database (proizvodnja_puta) - queries
--- Run in DuckDB:  .read queries.sql
--- =====================================================================
-
-
--- =====================================================================
--- PART 1: Basic queries (from the original project, rewritten)
--- =====================================================================
-
--- 1.1 Salary with a 10% raise (projection only, table is not changed)
+-- 1 Salary with a 10% raise
 SELECT r_ID, ime, prezime, plata,
        CAST(plata * 1.10 AS DECIMAL(10,2)) AS povecana_plata
 FROM Radnik;
 
--- 1.2 Workers sorted alphabetically by first name, then surname
+-- 2 Workers sorted alphabetically by first name, then surname
 SELECT r_ID, ime, prezime, dir_ID
 FROM Radnik
 ORDER BY ime, prezime;
 
--- 1.3 Number of workers
+-- 3 Number of workers
 SELECT COUNT(*) AS broj_radnika
 FROM Radnik;
 
--- 1.4 Total and average salary per director
---     (original used only dir_ID; now joined to show the director's name)
+-- 4 Total and average salary per director
 SELECT d.ime || ' ' || d.prezime AS direktor,
        COUNT(*)                  AS broj_radnika,
        SUM(r.plata)              AS ukupna_plata,
@@ -33,8 +22,7 @@ JOIN Direktor d ON d.dir_ID = r.dir_ID
 GROUP BY d.dir_ID, d.ime, d.prezime
 ORDER BY ukupna_plata DESC;
 
--- 1.5 Which worker, under which director, builds which road
---     (original used comma joins: FROM a, b, c WHERE ...; rewritten with explicit JOIN)
+-- 5 Which worker, under which director, builds which road
 SELECT r.ime || ' ' || r.prezime AS radnik,
        d.ime || ' ' || d.prezime AS direktor,
        p.naziv                   AS put
@@ -44,16 +32,7 @@ JOIN Gradi g    ON g.r_ID   = r.r_ID
 JOIN Put p      ON p.put_ID = g.put_ID
 ORDER BY p.naziv, radnik;
 
-
--- =====================================================================
--- PART 2: CTE queries
--- Each one is marked with the nested (sub)query it replaces.
--- =====================================================================
-
--- 2.1 Duplicate names across all people in the database
---     Replaces: a nested UNION ALL subquery inside FROM.
---     Window functions keep every row; GROUP BY ... HAVING would only
---     tell WHICH name repeats, not WHO the people are.
+-- 6 Duplicate names across all people in the database
 WITH osobe AS (
     SELECT 'civil'    AS uloga, civil_ID AS id, ime, prezime FROM Civil
     UNION ALL
@@ -72,9 +51,7 @@ FROM brojanje
 WHERE isto_prezime > 1 OR isto_ime > 1
 ORDER BY prezime, ime;
 
--- 2.2 Workers earning more than the average of their own director's team
---     Replaces the correlated subquery:
---       WHERE r.plata > (SELECT AVG(r2.plata) FROM Radnik r2 WHERE r2.dir_ID = r.dir_ID)
+-- 7 Workers earning more than the average of their own director's team
 WITH prosek_tima AS (
     SELECT dir_ID, AVG(plata) AS prosek
     FROM Radnik
@@ -88,10 +65,7 @@ JOIN prosek_tima pt ON pt.dir_ID = r.dir_ID
 WHERE r.plata > pt.prosek
 ORDER BY r.dir_ID, iznad_proseka DESC;
 
--- 2.3 Traffic per road (replaces the old stored "Brojac" table)
---     Replaces: a scalar subquery per road, e.g.
---       SELECT naziv, (SELECT COUNT(*) FROM Prolazi pr WHERE pr.put_ID = p.put_ID) ...
---     LEFT JOIN keeps roads with zero traffic (road 5).
+-- 8 Traffic per road (replaces the old stored "Brojac" table)
 WITH promet AS (
     SELECT put_ID,
            COUNT(*)                    AS broj_prolazaka,
@@ -106,8 +80,7 @@ FROM Put p
 LEFT JOIN promet pr ON pr.put_ID = p.put_ID
 ORDER BY broj_prolazaka DESC;
 
--- 2.4 Most frequent vehicle on each road
---     Replaces: a nested query that first counts, then picks the max per road.
+-- 9 Most frequent vehicle on each road
 WITH po_vozilu AS (
     SELECT put_ID, reg_tablice, COUNT(*) AS broj
     FROM Prolazi
@@ -125,10 +98,7 @@ JOIN Vozilo v ON v.reg_tablice = r.reg_tablice
 WHERE r.rang = 1
 ORDER BY p.put_ID;
 
--- 2.5 Total construction cost per road: delivered material + machine hours
---     Uses the weak entity (Stavka_isporuke) and the gerund (Koristi_masinu).
---     Replaces: two scalar subqueries in SELECT, one per cost type.
---     Cancelled deliveries (status = 'stornirana') are not counted.
+-- 10 Total construction cost per road: delivered material + machine hours
 WITH trosak_materijala AS (
     SELECT i.put_ID, CAST(SUM(s.kolicina * m.cena) AS DECIMAL(12,2)) AS iznos
     FROM Isporuka i
@@ -144,18 +114,15 @@ trosak_masina AS (
     GROUP BY km.put_ID
 )
 SELECT p.naziv,
-       COALESCE(tm.iznos, 0)                         AS materijal,
-       COALESCE(tma.iznos, 0)                        AS masine,
+       COALESCE(tm.iznos, 0)                          AS materijal,
+       COALESCE(tma.iznos, 0)                         AS masine,
        COALESCE(tm.iznos, 0) + COALESCE(tma.iznos, 0) AS ukupno
 FROM Put p
 LEFT JOIN trosak_materijala tm ON tm.put_ID  = p.put_ID
 LEFT JOIN trosak_masina tma    ON tma.put_ID = p.put_ID
 ORDER BY ukupno DESC;
 
--- 2.6 Drivers without deliveries and vehicles that never used a road
---     Replaces: WHERE r_ID NOT IN (SELECT r_ID FROM Isporuka)
---     (NOT IN breaks silently if the subquery ever returns a NULL;
---      a LEFT JOIN ... IS NULL anti-join does not)
+-- 11 Drivers without deliveries and vehicles that never used a road
 WITH vozaci_bez_isporuka AS (
     SELECT 'vozac' AS sta, CAST(v.r_ID AS VARCHAR) AS oznaka,
            r.ime || ' ' || r.prezime AS opis
@@ -174,10 +141,7 @@ SELECT * FROM vozaci_bez_isporuka
 UNION ALL
 SELECT * FROM vozila_bez_prolaska;
 
--- 2.7 Recursive CTE: traffic for every day of the first week of July,
---     including days with no traffic at all
---     A recursive CTE builds the list of days ("date spine"),
---     which a plain GROUP BY can never produce for days with no rows.
+-- 12 Traffic for every day of the first week of July,
 WITH RECURSIVE dani AS (
     SELECT DATE '2024-07-01' AS dan
     UNION ALL
