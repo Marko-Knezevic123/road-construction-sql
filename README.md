@@ -19,6 +19,8 @@ bash run_tests.sh    # rebuild and run all tests
 
 ![ER diagram](docs/ERD.drawio.png)
 
+*Keys and relationships only*
+
 - **ISA hierarchy**: every worker is either a driver or a laborer; only drivers can be assigned deliveries.
 - **Gerund**: machines belong to a worker's engagement on a specific road, not to the worker or the road alone.
 - **Weak entity**: delivery line items are identified by their delivery plus a line number.
@@ -26,12 +28,12 @@ bash run_tests.sh    # rebuild and run all tests
 
 ## Data pipeline
 
-Reference data is loaded from CSV files. 24 rows are loaded; 7 rejected rows are kept in `Prolazi_odbijeni` with the reason.
+Reference data is loaded from CSV files. A deliberately messy sensor export goes through **raw → staging → clean**: 24 rows are loaded, and 7 rejected rows are kept in `Prolazi_odbijeni` with the reason.
 
 ## Queries and transactions
 
-- `queries.sql`: CTEs instead of nested subqueries, window functions, anti-joins, a recursive CTE
-- `transactions.sql`: all-or-nothing delivery with stock update, rollback preview, cancellation
+- `sql/queries.sql`: CTEs instead of nested subqueries, window functions, anti-joins, a recursive CTE
+- `sql/transactions.sql`: all-or-nothing delivery with stock update, rollback preview, cancellation
 
 ## Tests
 

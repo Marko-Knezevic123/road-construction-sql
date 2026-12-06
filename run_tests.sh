@@ -8,8 +8,7 @@ echo "Database rebuilt"
 
 echo
 echo "== Must run without errors =="
-for f in tests/expect_success/*.sql queries.sql transactions.sql; do
-    duckdb "$DB" < "$f" > /dev/null
+for f in tests/expect_success/*.sql sql/queries.sql sql/transactions.sql; do    duckdb "$DB" < "$f" > /dev/null
     echo "PASS  $f"
 done
 
